@@ -15,6 +15,7 @@ Use the check that separates the live possibilities. Skip tests that cannot chan
 | Scope of the problem | Candidate move | Failure to watch for |
 | --- | --- | --- |
 | Whole phrase consistently out of balance | Fader or clip gain | Clip gain changes downstream saturation or compression |
+| Global tonal tilt or width shift across many layers | Adjust one primary anchor stage (bus, master, or dominant source) first | Stacking modest same-direction boosts across tracks, sends, and master compounds into an overshoot |
 | Stable frequency overlap throughout a part | Source voicing, register if permitted, or broad EQ | Exposed passages lose body |
 | Brief overlap on a particular syllable or note | Event automation or keyed attenuation | The remedy repeatedly pulls unrelated notes down |
 | Attacks clear but sustain inconsistent | Envelope or dynamics with recovery timed to the phrase | The next accent arrives during gain reduction |
