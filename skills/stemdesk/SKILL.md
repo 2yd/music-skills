@@ -24,7 +24,7 @@ D="${STEMDESK_BIN:-desk}"
 ## Produce and verify
 
 1. Align the first clear downbeat and check for drift at the end. Separate pickups and the previous phrase's tail from the target. Compare equal-length windows at corresponding points in each phrase.
-2. Establish rhythm, pitch, and rests before refining timbre, space, and transitions. Check each change in solo and in the mix. Consult [Production diagnostics](references/production.md) for specific symptoms.
+2. Establish rhythm, pitch, and rests before refining timbre, space, and transitions. Check each change in solo and in the mix. For deeper timbre, dynamics, or reference-matching decisions, pair with `music-production` if available, then map changes to StemDesk using [Production diagnostics](references/production.md).
 3. Test one hypothesis per pass. Use `batch-ab` for independent alternatives and `iterate` to apply the selected edit. Match loudness, inspect changes against the same baseline, and check for regressions. See [CLI and local comparison](references/cli.md).
 4. Perform one full render. Check duration, tails, clipping, low-end mono compatibility, and warnings. Deliver the editable project and WAV. Include the generator, stems, or offline player when requested. If a generator owns the project, verify that rerunning it reproduces the final settings.
 

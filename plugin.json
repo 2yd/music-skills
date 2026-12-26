@@ -11,8 +11,7 @@
   "repository": "https://github.com/2yd/music-skills",
   "suggestedPrompts": [
     "Transcribe the bass and melody from 0:12 to 0:28 in this audio file and flag uncertain notes",
-    "Compare my StemDesk project against this reference excerpt and refine the drum punch and lead timbre",
-    "Build a pure-synthesis DrumRack and modular lead in StemDesk and render stems",
-    "Assess the mix and arrangement of this chorus and suggest a reversible test for the main issue, if any"
+    "Assess the sound design, dynamics, and mix of this drop and propose a reversible test for the main gap",
+    "Compare my StemDesk project against this reference excerpt, refine the mix, and render stems"
   ]
 }

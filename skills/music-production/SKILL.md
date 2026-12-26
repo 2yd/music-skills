@@ -19,20 +19,20 @@ For an existing passage, identify a specific observation in the material before 
 - **For a new sound or arrangement**, choose a musical role and a perceptible gesture. Build a playable first version. Judge it in the phrase where it has to work. Preserve intentional irregularities and any qualities the user wants to keep.
 - **For a comparison**, include the original as a valid outcome. Control playback level and musical context. Check another passage when the change affects more than the test excerpt. If a change helps one goal at another's expense, state that tradeoff.
 
-Keep simple requests simple. Stop when the requested effect holds, further changes lack evidence, or the remaining choice is a matter of taste. Report the decision, the most relevant evidence, and any unverified limitation.
+Keep simple requests simple. Stop when the requested effect holds, further changes lack evidence, or the remaining choice is a matter of taste. When macroscopic averages match a reference but an audible texture or groove gap remains, inspect finer exposed evidence—onset shapes, micro-gaps, soloed harmonics, or transitions—before concluding there is nothing left to fix. Report the decision, the most relevant evidence, and any unverified limitation.
 
 ## Optional references
 
 Read only the guide that helps with the current decision. Open another only if the evidence points elsewhere. Examples are possible tests, never default settings or mandatory processing chains.
 
-- [Source and patch design](references/synthesis.md)
-- [Kick and bass interaction](references/kick-and-bass.md)
-- [Attacks, releases, and groove](references/transient-design.md)
-- [Depth, movement, and stereo](references/spatial-design.md)
-- [Balance, masking, and dynamics](references/mixing.md)
-- [Arrangement and automation](references/arrangement.md)
-- [Mastering and delivery](references/mastering.md)
-- [Reference comparison](references/reference-matching.md)
-- [Style conventions](references/style.md) only when the user asks about a style or its conventions.
+- [Source and patch design](references/synthesis.md) — oscillator timbre, harmonic harshness, saturation, and playable controls.
+- [Kick and bass interaction](references/kick-and-bass.md) — low-end phase collisions, tail handoffs, and small-speaker translation.
+- [Attacks, releases, and groove](references/transient-design.md) — onset timing vs tone, micro-gaps, and repeated-hit feel.
+- [Depth, movement, and stereo](references/spatial-design.md) — distance cues, reverb blur, mono collapse, and send vs return cuts.
+- [Balance, masking, and dynamics](references/mixing.md) — level hierarchy, spectral vs timing overlap, and bus/master compression.
+- [Arrangement and automation](references/arrangement.md) — section contrast, drop arrivals, fills, and gain/filter moves.
+- [Mastering and delivery](references/mastering.md) — finding the limiting stage, headroom, and final file verification.
+- [Reference comparison](references/reference-matching.md) — level-matched comparisons and diagnosing mismatches beyond band averages.
+- [Style conventions](references/style.md) — only when the user asks about a style or its conventions.
 
 Keep audio, full reports, and session data local. Use supplied audio or a native audio input for listening. Do not send encoded audio, byte arrays, or data URLs through text tools. Keep any working notes specific to the current project.

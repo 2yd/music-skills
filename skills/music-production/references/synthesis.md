@@ -12,6 +12,7 @@ Compare the beginning, sustain, and release of a note. Then inspect a different 
 | Metallic components move with pitch | Compare peak spacing in Hz and in ratios to the played pitch. Check whether the peaks remain after the attack. | For proportional motion, try a ratio-based modulator. For fixed ringing after a burst, try a short excitation into tuned resonances. |
 | Some retriggers sound hollow | Repeat the same note with constant velocity. Check layers separately and summed, then compare overlapping and detached notes. | Address phase relationships only if the loss occurs on summing. If it persists in solo, inspect voice allocation, envelopes, and modulation. |
 | The sound changes on connected notes | Compare detached and overlapping versions with the same pitch and duration. | Link glide or envelope retriggering to the playing mode if the distinction matters. |
+| Bright patch sounds thin, plastic, or harsh | Bypass distortion/bit-reduction and static upper EQ separately at matched level; compare note attack vs sustain and solo vs stacked layers. | Separate harmonic density (oversampled saturation or complementary upper layers) from resonant spikes, aliasing, or redundant unison fighting in the same band. |
 
 A spectrum rarely identifies a particular synthesizer or algorithm. Offer a way to produce the behavior without claiming the source used it.
 

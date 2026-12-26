@@ -4,6 +4,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import shutil
 import struct
 import subprocess
@@ -13,7 +14,12 @@ import wave
 
 
 def main():
-    source = Path(__file__).resolve().parents[1] / "skills"
+    repo = Path(__file__).resolve().parents[1]
+    source = repo / "skills"
+    manifest = json.loads((repo / "plugin.json").read_text(encoding="utf-8"))
+    prompts = manifest.get("suggestedPrompts", [])
+    if not (1 <= len(prompts) <= 3):
+        raise ValueError(f"plugin.json suggestedPrompts must have 1..3 entries, got {len(prompts)}")
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         task = root / "task files"
@@ -32,6 +38,11 @@ def main():
                 for token in ("/Users/", "/home/", ".gemini/", ".codex/", "CODEX_HOME"):
                     if token in body:
                         raise ValueError(f"{path.name} depends on a local layout: {token}")
+            if path.name == "SKILL.md":
+                body = path.read_text(encoding="utf-8")
+                for rel in re.findall(r"\]\((references/[^)]+)\)", body):
+                    if not (path.parent / rel).is_file():
+                        raise ValueError(f"{path}: broken reference link {rel}")
 
         def run(script, *args, overrides=None):
             return subprocess.check_output(
