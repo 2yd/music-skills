@@ -1,0 +1,4 @@
+interface:
+  display_name: "Music Production"
+  short_description: "Evaluate sound design, arrangement, and mix decisions"
+  default_prompt: "Use $music-production to assess the passage against my goal and explain which changes, if any, the evidence supports."
