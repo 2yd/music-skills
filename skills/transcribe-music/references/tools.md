@@ -1,11 +1,10 @@
 # Local analysis and score export
 
-Use Python 3 with NumPy and FFmpeg on PATH for analysis. MIDI export uses only the Python standard library. Choose fresh output paths. Run the examples from the task workspace and set the shell variables to the actual file paths, times, and tempo.
+Resolve `K` from the directory containing the loaded transcription SKILL.md, regardless of agent or install location. Set `P` to a Python 3.10+ interpreter. Use a writable task directory and fresh output files. Substitute the actual audio paths, times, and tempo. Examples use POSIX shell syntax. On Windows, pass the same arguments using the host shell or a subprocess argument list.
+
+Probe requires NumPy and FFmpeg. Check the selected interpreter with `"$P" -c "import numpy"`. If unavailable, use an environment with NumPy or replace `"$P" "$K/scripts/probe.py"` with `uv run --script "$K/scripts/probe.py"`. The latter can download dependencies on first use. Set `FFMPEG_BIN` or pass `--ffmpeg` if FFmpeg is outside PATH. MIDI export uses only the Python standard library.
 
 ```sh
-K="${CODEX_HOME:-$HOME/.codex}/skills/transcribe-music"
-P="${CODEX_HOME:-$HOME/.codex}/skill-envs/transcribe-music/bin/python"
-[ -x "$P" ] || P=python3
 mkdir -p work
 "$P" "$K/scripts/probe.py" rhythm "$audio" --start "$start" --seconds "$length" -o work/hits.csv
 ```

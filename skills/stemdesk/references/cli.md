@@ -23,10 +23,10 @@ Request the report only when you need more detail. Use `--no-cache` for isolated
 
 ## Compare aligned excerpts
 
-Run from the skill directory with Python 3, FFmpeg, and `desk`. Supply absolute audio paths. Specify both offsets and duration in seconds. In 4/4, duration is `bars * 240 / BPM`. Adjust for other meters. Multiple mix paths may follow the reference and share a mix offset.
+Run from the task workspace. Set `K` to the directory containing the loaded StemDesk SKILL.md and `P` to the available Python 3.10+ interpreter. Resolve audio paths from the workspace. The script finds FFmpeg and StemDesk via PATH. Override either with `FFMPEG_BIN` or `STEMDESK_BIN`, or pass `--ffmpeg` or `--desk` for one invocation. Specify both offsets and duration in seconds. In 4/4, duration is `bars * 240 / BPM`. Adjust for other meters. Multiple mix paths may follow the reference and share a mix offset.
 
 ```sh
-python3 scripts/compare.py "$ref" "$mix" --desk "$D" --ref-start "$start" --mix-start 0 --seconds "$duration"
+"$P" "$K/scripts/compare.py" "$ref" "$mix" --desk "$D" --ref-start "$start" --mix-start 0 --seconds "$duration"
 ```
 
 The first row describes the reference. Mixes follow in input order. `matched_dB` is the loudness-matched mix level minus the reference level per band. Positive values mean a stronger band in the mix. `width_delta` includes only absolute differences of at least 0.05. Use these readings to guide investigation. Check for DC offset, clipping, and silence before matching levels. Temporary floating-point WAVs are for analysis only and are removed on exit.

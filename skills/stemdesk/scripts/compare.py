@@ -5,6 +5,7 @@ import json
 import math
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 
@@ -23,11 +24,11 @@ def measure(desk, *args):
     return data["result"]
 
 
-def excerpt(source, start, duration, target):
+def excerpt(source, start, duration, target, ffmpeg):
     source = source.expanduser().resolve(strict=True)
     if not source.is_file():
         raise ValueError(f"Expected local audio file: {source}")
-    run("ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file",
+    run(ffmpeg, "-nostdin", "-v", "error", "-protocol_whitelist", "file",
         "-ss", str(start), "-i", source, "-map", "0:a:0", "-t", str(duration),
         "-ac", "2", "-ar", "48000", "-c:a", "pcm_f32le", target)
 
@@ -40,7 +41,14 @@ def main():
     parser.add_argument("--mix-start", type=float, default=0)
     parser.add_argument("--seconds", type=float, required=True)
     parser.add_argument("--desk", default=os.getenv("STEMDESK_BIN") or "desk")
+    parser.add_argument("--ffmpeg", default=os.getenv("FFMPEG_BIN") or "ffmpeg",
+                        help="FFmpeg executable (defaults to FFMPEG_BIN or PATH)")
     args = parser.parse_args()
+    for name, env in (("desk", "STEMDESK_BIN"), ("ffmpeg", "FFMPEG_BIN")):
+        executable = shutil.which(getattr(args, name))
+        if executable is None:
+            parser.error(f"{name} unavailable. Set --{name}, {env}, or PATH.")
+        setattr(args, name, executable)
     if not all(math.isfinite(v) and v >= 0 for v in
                (args.seconds, args.ref_start, args.mix_start)) or args.seconds < 0.5:
         parser.error("Offsets must be nonnegative. Use >= 0.5 seconds for loudness.")
@@ -48,7 +56,7 @@ def main():
         ref = Path(temp)/"ref.wav"
         for i, source in enumerate([args.reference] + args.mix):
             dest = Path(temp)/"take.wav" if i else ref
-            excerpt(source, args.mix_start if i else args.ref_start, args.seconds, dest)
+            excerpt(source, args.mix_start if i else args.ref_start, args.seconds, dest, args.ffmpeg)
             stats = measure(args.desk, "analyze", dest)
             if abs(stats["frames"] - round(48000 * args.seconds)) > 2:
                 raise ValueError(f"{source.name}: incomplete excerpt, check start and duration")

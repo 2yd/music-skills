@@ -18,6 +18,8 @@ Identify the recording, time range, requested parts, and output format. Work onl
 
 ## Local tools
 
+Resolve bundled files relative to this SKILL.md. Run scripts from the task workspace. Use a Python 3.10+ interpreter with NumPy for analysis, or run `uv run --script` with the path to `scripts/probe.py` to use its declared dependency. Locate FFmpeg via PATH, `FFMPEG_BIN`, or `--ffmpeg`. MIDI export requires only Python. See the tool reference for setup and arguments.
+
 - See [Analysis and export](references/tools.md) for commands, fields, and failure modes. Use `scripts/probe.py rhythm` for pulse and `tones` for beat cells or continuous traces. Skip tempo detection when the grid is known. Export reviewed events with `scripts/score.py`.
 - Keep spectra, audio, and frame-level CSV files local. Return concise evidence for the requested interval. Never send audio to the model as Base64, byte arrays, or data URLs. Use attached audio or native audio input for listening. State when conclusions rely on measurements alone.
 - Use C4 = MIDI 60. Spell notes according to the key. Internally, one beat is a quarter note. Specify the conversion to the conducting pulse in compound meter.

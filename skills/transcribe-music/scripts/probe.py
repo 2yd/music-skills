@@ -1,22 +1,33 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["numpy>=1.23"]
+# ///
 """Local evidence for transcription. Candidate fundamentals are not a score."""
 import argparse
 import csv
 import math
+import os
 from pathlib import Path
+import shutil
 import subprocess
 
-import numpy as np
+try:
+    import numpy as np
+except ModuleNotFoundError as exc:
+    if exc.name != "numpy":
+        raise
+    raise SystemExit("NumPy is missing. Use a Python environment with NumPy or uv run --script probe.py ...") from None
 
 SR = 24000
 NAMES = "C C# D D# E F F# G G# A A# B".split()
 
 
-def decode(path, start, seconds, channel):
+def decode(path, start, seconds, channel, ffmpeg):
     path = path.expanduser().resolve(strict=True)
     if not path.is_file():
         raise ValueError("Expected a local audio file")
-    cmd = ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file",
+    cmd = [ffmpeg, "-nostdin", "-v", "error", "-protocol_whitelist", "file",
            "-ss", str(start), "-i", str(path), "-map", "0:a:0", "-t", str(seconds),
            "-ac", "2", "-ar", str(SR), "-f", "f32le", "pipe:1"]
     p = subprocess.run(cmd, capture_output=True)
@@ -206,6 +217,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("mode", choices=["tones","rhythm"])
     p.add_argument("audio", type=Path)
+    p.add_argument("--ffmpeg", default=os.getenv("FFMPEG_BIN") or "ffmpeg",
+                   help="FFmpeg executable (defaults to FFMPEG_BIN or PATH)")
     p.add_argument("--start", type=float, default=0)
     p.add_argument("--seconds", type=float, default=8)
     p.add_argument("--channel", choices=["stereo","left","right","mid","side"], default="stereo")
@@ -228,7 +241,10 @@ def main():
         p.error("Invalid parameter range. Use excerpts up to 120 s, rows 0..32.")
     if a.hop_ms and (a.bpm or a.mode == "rhythm"):
         p.error("--hop-ms is for ungridded tones only")
-    x = decode(a.audio, a.start, a.seconds, a.channel)
+    ffmpeg = shutil.which(a.ffmpeg)
+    if ffmpeg is None:
+        p.error("FFmpeg unavailable. Set --ffmpeg, FFMPEG_BIN, or PATH.")
+    x = decode(a.audio, a.start, a.seconds, a.channel, ffmpeg)
     if len(x)/SR < a.seconds-.01:
         print("excerpt_seconds", round(len(x)/SR,4))
     data = tones(x,a) if a.mode == "tones" else rhythm(x,a)

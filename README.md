@@ -7,29 +7,31 @@ Two agent skills for working with local audio. Each skill includes a SKILL.md en
 | [transcribe-music](skills/transcribe-music/SKILL.md) | Map beats, inspect pitch and harmonics, review notes by part, and export MIDI | Python 3.10+, NumPy, FFmpeg. MIDI export uses only the standard library. |
 | [stemdesk](skills/stemdesk/SKILL.md) | Edit arrangements, design synth patches, compare mixes, and render stems | [StemDesk](https://github.com/2yd/StemDesk). The comparison script also needs Python 3 and FFmpeg. |
 
-## Install in Codex
+## Install
 
-Ask Codex to install either skill from its directory, or use the bundled installer for both.
+Copy the complete directory of each desired skill from [skills](skills) into your agent's skill directory. Each skill is self-contained. Preserve its file layout and resolve scripts relative to the loaded SKILL.md. Run them from a writable task directory.
 
-```sh
-C="${CODEX_HOME:-$HOME/.codex}"
-python3 "$C/skills/.system/skill-installer/scripts/install-skill-from-github.py" \
-  --repo 2yd/music-skills --path skills/transcribe-music skills/stemdesk
-```
+For Codex, ask the agent to install `skills/transcribe-music` and `skills/stemdesk` from `https://github.com/2yd/music-skills`. Start a new session after installation.
 
-Start a new session after installation. Other agents can load either skill directory directly. Keep its references and scripts alongside SKILL.md.
+## Dependencies
 
-## Set up local tools
+Use Python 3.10 or later. The commands below assume the repository root and a Python launcher named `python`. Substitute your interpreter as needed.
 
-Install FFmpeg and make sure `ffmpeg` is on PATH. For transcription, use a Python environment with NumPy or create the dedicated environment used in the examples.
+- **Transcription** uses NumPy and FFmpeg. With an activated virtual environment, run `python -m pip install "numpy>=1.23"`. Alternatively, `uv run --script skills/transcribe-music/scripts/probe.py --help` uses the dependency declared in the script. The first run may require network access. MIDI export has no third-party dependencies.
+- **Production** uses the [StemDesk CLI](https://github.com/2yd/StemDesk). Comparing audio also requires FFmpeg. The comparison script uses only the Python standard library.
 
-```sh
-P="${CODEX_HOME:-$HOME/.codex}/skill-envs/transcribe-music"
-python3 -m venv "$P"
-"$P/bin/python" -m pip install numpy
-```
+Install the native executables for the target OS. Resolve tools in this order, with the first available configuration taking precedence.
 
-For production, put `desk` on PATH or set `STEMDESK_BIN` to the absolute path of the StemDesk release executable.
+| Tool | Per command | Environment variable | PATH fallback |
+| --- | --- | --- | --- |
+| FFmpeg | `--ffmpeg` | `FFMPEG_BIN` | `ffmpeg` |
+| StemDesk | `--desk` in compare.py | `STEMDESK_BIN` | `desk` |
+
+Pass the executable path, including its filename. Quote paths with spaces. Use the host shell's environment syntax. Keep machine-specific values outside the skills.
+
+## Check a new installation
+
+With both tools available and NumPy installed, run `python tests/portable.py` from the repository root. It copies the skills to a temporary location, starts with an empty home directory, and tests synthetic audio analysis, MIDI export, and matched comparison from a separate workspace.
 
 ## Example requests
 
