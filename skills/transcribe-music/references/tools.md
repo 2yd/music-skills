@@ -26,8 +26,9 @@ Supply `--bpm` and `--div` to measure quarter-note beats from the excerpt start 
 - **Grid.** `--div` sets cells per quarter note. Use 2 for eighths, 4 for sixteenths, 3 for eighth-note triplets, and 6 for sixteenth-note triplets. `beat` marks the relative left edge of the cell. `sec` gives the absolute center of the analysis window. Determine the actual onset independently.
 - **Continuous traces.** Omit `--bpm` and use `--hop-ms` to inspect slides and ornaments. Aim for at least four fundamental cycles per window. Lengthen windows for bass and shorten them near boundaries to avoid mixing adjacent notes.
 - **Channels and tuning.** `stereo` combines spectral energy across channels. `mid` uses their sum and `side` their difference. Centered vocals, bass, or leads may vanish in the side signal. Check isolated candidates against left and right. Set tuning with `--a4` in Hz and the silence threshold with `--floor` in dBFS.
-- **Evidence.** `peaks` lists local frequency/amplitude pairs in Hz and dB. The script uses a Blackman window, interpolates peaks, and ranks fits to harmonics 1 through 10. `partials` lists harmonic numbers supporting the leading candidate. `alt` lists other candidates with relative scores. These scores do not establish probabilities or chord membership.
-- **Flags.** `missing` indicates an absent fundamental. `virtual-alt` marks an alternative inferred from upper partials. `tie` indicates close scores, `buried` weak supporting peaks, and `short` too few cycles. Review unflagged events too.
+- **Evidence.** `peaks` lists local frequency/amplitude pairs in Hz and dB extracted within the register's harmonic support band (`[low * 0.85, high * 10.5]`, while reserving candidate slots inside `[low, high]` so out-of-band bass or cymbals do not crowd out the target part). The script uses a Blackman window, parabolic peak interpolation, and harmonic-family ranking across partials 1 through 10. `partials` lists harmonic numbers supporting the leading candidate. `alt` lists other candidates with relative scores. These scores do not establish probabilities or chord membership.
+- **Flags.** `missing` indicates an absent fundamental. `virtual-alt` marks an alternative inferred from upper partials. `tie` indicates close scores, `buried` weak supporting peaks relative to the active band peak, and `short` too few cycles. Review unflagged events too.
+- **Dense mixes (optional local stem separation).** If `tie`/`buried` flags cluster and `mid`/`side` cannot separate vocals, drums, bass, and lead, run a local stem separator (such as `demucs`) into a temporary scratch folder and feed the separated stems into `probe.py`. Use separated stems strictly for measurement and transcription—never import them into DAW tracks, samplers, wavetables, impulse responses, or deliverables.
 
 Noise can yield a top candidate. Check continuity and independent harmonic motion before assigning notes. Synchronous peaks at a fixed integer ratio suggest one harmonic family. Distinct releases or independent motion in another phrase suggest separate parts. A perfect fifth and a missing fundamental can be ambiguous in a single window.
 
@@ -44,10 +45,10 @@ track,channel,beat,duration,midi,velocity,status,bend
 - Express `beat` and `duration` in quarter notes. Shift the origin earlier to accommodate pickups without negative times.
 - Assign each track a distinct channel from 1 to 16. Reserve channel 10 for drums.
 - Set `status` to `ok`, `review`, or `omit`. Only `ok` events are exported. Keep extra evidence columns for review.
-- Leave `bend` empty or enter ordered pairs of beat offset from onset and cents, such as `0:0|0.125:50|0.25:0`. Stay within +/-200 cents. Tracks with bends must be monophonic.
+- Leave `bend` empty or enter ordered pairs of beat offset from onset and cents, such as `0:0|0.125:50|0.25:0`. Default range is +/-200 cents (`--bend-range 2`); pass `--bend-range 12` (up to `48` semitones) for wider 808 or lead slides. Tracks with bends must be monophonic.
 
 ```sh
-"$P" "$K/scripts/score.py" work/events.csv --bpm "$bpm" --meter "$meter" -o work/checked.mid
+"$P" "$K/scripts/score.py" work/events.csv --bpm "$bpm" --meter "$meter" --bend-range 2 -o work/checked.mid
 ```
 
-The exporter writes SMF type 1 at 960 PPQ with fixed tempo and meter. For changing tempo or meter, use a writer that supports the corresponding events. Verify exported and skipped counts, bend resets, and the final timestamp. For StemDesk, translate the same reviewed event table to the project timebase and keep reference audio out of the project.
+The exporter writes SMF type 1 at 960 PPQ with fixed tempo and meter, setting RPN pitch-bend sensitivity to `--bend-range`. For changing tempo or meter, use a writer that supports the corresponding events. Verify exported and skipped counts, bend resets, and the final timestamp. For StemDesk format 2, translate the same reviewed event table to the project timebase (`vel = round(velocity / 127, 3)` for normalized 0..1 velocity; map wide slides to rich notes with `"slide": true` and modular `"slide_only": true`) and keep reference audio out of the project.

@@ -9,9 +9,11 @@ Two agent skills for working with local audio. Each skill includes a SKILL.md en
 
 ## Install
 
-Copy the complete directory of each desired skill from [skills](skills) into your agent's skill directory. Each skill is self-contained. Preserve its file layout and resolve scripts relative to the loaded SKILL.md. Run them from a writable task directory.
+Each skill under [skills](skills) is self-contained. Preserve its directory layout, resolve scripts relative to the loaded `SKILL.md`, and run them from a writable task directory.
 
-For Codex, ask the agent to install `skills/transcribe-music` and `skills/stemdesk` from `https://github.com/2yd/music-skills`. Start a new session after installation.
+- **Antigravity (plugin, recommended):** clone this repository into `~/.gemini/config/plugins/music-skills` (uses root [plugin.json](plugin.json) to bundle both skills) and enable `music-skills` in Customizations, or copy individual skill folders into `~/.gemini/config/skills/` or `<repo>/.agents/skills/`.
+- **Codex:** ask the agent to install `skills/transcribe-music` and `skills/stemdesk` from `https://github.com/2yd/music-skills`, then start a new session.
+- **Other agents:** copy `skills/transcribe-music` and `skills/stemdesk` into the host's skill directory.
 
 ## Dependencies
 
@@ -31,7 +33,15 @@ Pass the executable path, including its filename. Quote paths with spaces. Use t
 
 ## Check a new installation
 
-With both tools available and NumPy installed, run `python tests/portable.py` from the repository root. It copies the skills to a temporary location, starts with an empty home directory, and tests synthetic audio analysis, MIDI export, and matched comparison from a separate workspace.
+With both tools available and NumPy installed in the active environment (note: `portable.py` isolates `HOME` and sets `PYTHONNOUSERSITE=1`, so user-site installs are intentionally ignored), run:
+
+```sh
+uv run --with "numpy>=1.23" tests/portable.py
+# or, inside a virtual environment with NumPy installed:
+python tests/portable.py
+```
+
+It copies the skills to a temporary location, starts with an empty home directory, and tests synthetic audio analysis (including out-of-band masking and silent-audio rhythm handling), wide pitch-bend MIDI export, and matched mix comparison from a separate workspace.
 
 ## Example requests
 

@@ -10,13 +10,14 @@
 
 | Symptom | Checks and adjustments |
 | --- | --- |
-| Kick sounds weak or clicky | Inspect the first 10 ms, the next 10-80 ms, and the low tail separately. Set pitch descent, body decay, and phase before adding noise, saturation, or clipping. Check cancellation and masking with the bass playing. |
-| Drums sound mechanical | Compare at least two bars of accent placement, ghost strokes, and open and closed hats. Give ghost notes their own shell, wire noise, and envelope. Use retriggers, short fades, or drum bus gates for chopped breaks. Protect the lead from unintended cuts. |
-| Bass lacks weight or definition | Separate the stable mono foundation from the distorted mid and high layers. Check phase near the crossover, recovery after kicks, and whether upper harmonics convey the root on small speakers. Rule out DC offset first. |
-| Lead sounds thin or rigid | Compare odd and even harmonics at the attack and sustain. Check pulse width, detuning, filter envelope, glide boundaries, legato, grace notes, and vibrato onset. For intermittent level drops, inspect oscillator phase resets, voice stealing, and sidechain activity. |
-| Metallic detail sounds like hiss | Distinguish moving sidebands from fixed resonances. Try FM, ring modulation, or noninteger ratios for moving peaks. Excite modal or comb filters with brief noise for fixed peaks. Set spacing and decay before drive and damping. |
-| Mix sounds wide but shallow | Keep a dry center. Adjust early reflections, pre-delay, return filtering, and stereo differences separately. Raise sends at phrase endings or in gaps, then check mono. |
+| Kick sounds weak or clicky | Inspect the first 10 ms, the next 10-80 ms, and the low tail separately. Set pitch envelope descent, body decay, and `osc.retrigger: true` before adding noise, `saturate`, `transient` shaper, or oversampled `clipper`. Check cancellation and masking with the bass playing. |
+| Drums sound mechanical | Compare at least two bars of accent placement, ghost strokes, and open and closed hats. Build multi-pad kits in `drum_rack` with `choke_group` / `choke_fade_ms` on hats and route `velocity` nodes to filter cutoff, noise level, or decay. Protect the lead from unintended cuts. |
+| Bass lacks weight or definition | Separate the stable mono foundation from distorted mid and high layers (`split_drive` or `multiband_drive`). Use `duck` sidechain recovery after kicks, `ott` / `clipper` for upper-harmonic density on small speakers, and verify `sub_mono_safe` plus DC offset. |
+| Lead sounds thin or rigid | Compare odd and even harmonics at attack and sustain. Try `super_saw` or `super_pulse` (`pulse_width`), `osc.sync_in` hard sync, `key_track` and `velocity` modulation, per-note `"slide": true` with `"slide_only": true`, and `chorus` / `phaser` / `ott`. For intermittent level drops, inspect `retrigger`, voice stealing, and sidechain activity. |
+| Metallic detail sounds like hiss | Distinguish moving sidebands from fixed resonances. Try `fm_osc`, `osc.sync_in`, `phaser`, or `bitcrush` for moving peaks. Excite `modal_bank` or `comb` with brief noise for fixed resonances. Set spacing and decay before drive and damping. |
+| Mix sounds wide but shallow | Keep a dry center (`image` / `width` with mono low end). Adjust `room` (`fdn`/`conv`) early tail, pre-delay, return filtering, `chorus`, and `delay` sends separately. Raise sends at phrase endings or in gaps, then check mono. |
 | Transition feels loose | Mark the last full hit, the gap, and the next downbeat. Use existing synth layers for short repeats, pitch bends, filter motion, and tail cuts. Align the silence before adding effects. |
+| Synth graph gets repetitive or bloated | Extract reusable oscillator/filter/saturation blocks into top-level `subgraphs` and instantiate them across `modular` tracks and `drum_rack` pads with `$input` and `$param` bindings. |
 
 ## Select a take
 

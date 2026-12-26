@@ -40,11 +40,15 @@ def main():
     p.add_argument("csv", type=Path)
     p.add_argument("--bpm", type=float, required=True)
     p.add_argument("--meter", default="4/4")
+    p.add_argument("--bend-range", type=int, default=2,
+                   help="Pitch bend range in semitones (1..48, default 2)")
     p.add_argument("-o", "--out", type=Path, required=True)
     a = p.parse_args()
     num, den = map(int, a.meter.split("/"))
-    if not (0 < num < 256 and den in (1,2,4,8,16,32) and 20 <= a.bpm <= 400):
-        p.error("Invalid meter or BPM")
+    if not (0 < num < 256 and den in (1,2,4,8,16,32) and 20 <= a.bpm <= 400
+            and 1 <= a.bend_range <= 48):
+        p.error("Invalid meter, BPM, or bend range")
+    max_cents = a.bend_range * 100
     tempo = round(60_000_000/a.bpm).to_bytes(3, "big")
     meter = bytes([num, den.bit_length()-1, 24, 8])
     parts = [track([(0,0,meta(81,tempo)),(0,1,meta(88,meter))])]
@@ -69,7 +73,7 @@ def main():
             if not (name and 1 <= ch <= 16 and 0 <= note <= 127 and 1 <= vel <= 127
                     and start >= 0 and end > tick):
                 raise ValueError(f"Invalid event on line {rows.line_num}")
-            groups.setdefault((name,ch-1), []).append((tick,end,note,vel,row.get("bend","")))
+            groups.setdefault((name,ch-1), []).append((tick,end,note,vel,(row.get("bend") or "").strip()))
     if not groups:
         raise ValueError("No reviewed notes")
     channels = set()
@@ -82,13 +86,15 @@ def main():
         if bent:
             if ch == 9:
                 raise ValueError("Use an independent pitched channel for bends")
-            # Pitch bend sensitivity, +/- 2 semitones, then deselect RPN.
-            for j,(control,value) in enumerate([(101,0),(100,0),(6,2),(38,0),(101,127),(100,127)]):
+            # Pitch bend sensitivity (+/- bend_range semitones), then deselect RPN.
+            for j,(control,value) in enumerate([(101,0),(100,0),(6,a.bend_range),(38,0),(101,127),(100,127)]):
                 events.append((0,1+j,bytes([176+ch,control,value])))
         ends = {}
         for tick,end,key,velocity,curve in sorted(notes):
-            if tick < ends.get(key,0) or (bent and tick < max(ends.values(),default=0)):
-                raise ValueError(f"{name}: overlapping pitch or polyphonic bend")
+            if tick < ends.get(key,0):
+                raise ValueError(f"{name}: overlapping same pitch {key} at tick {tick}")
+            if bent and tick < max(ends.values(),default=0):
+                raise ValueError(f"{name}: polyphonic overlap on track with pitch bends")
             ends[key] = end
             events.extend([(tick,12,bytes([144+ch,key,velocity])),(end,8,bytes([128+ch,key,0]))])
             if curve:
@@ -96,9 +102,9 @@ def main():
                 for pair in curve.split("|"):
                     offset,cents = map(float,pair.split(":"))
                     t = tick + round(PPQ*offset)
-                    if not (0 <= offset and tick <= t < end and t > prev and -200 <= cents <= 200):
-                        raise ValueError(f"{name}: invalid bend point")
-                    v = min(16383, round(8192+8192*cents/200))
+                    if not (0 <= offset and tick <= t < end and t > prev and -max_cents <= cents <= max_cents):
+                        raise ValueError(f"{name}: invalid bend point (limit +/-{max_cents} cents; raise --bend-range)")
+                    v = max(0, min(16383, round(8192+8192*cents/max_cents)))
                     events.append((t,10,bytes([224+ch,v & 127,v >> 7])))
                     prev = t
                 events.append((end,9,bytes([224+ch,0,64])))

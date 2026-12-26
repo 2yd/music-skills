@@ -50,21 +50,55 @@ def main():
         with wave.open(str(task / audio), "wb") as out:
             out.setparams((1, 2, 24000, 0, "NONE", "NONE"))
             out.writeframes(b"".join(struct.pack("<h", round(9500 * math.sin(
-                2 * math.pi * 440 * i / 24000))) for i in range(24000)))
+                2 * math.pi * 440 * i / 24000))) for i in range(36000)))
+        masked = "masked mix.wav"
+        with wave.open(str(task / masked), "wb") as out:
+            out.setparams((1, 2, 24000, 0, "NONE", "NONE"))
+            out.writeframes(b"".join(struct.pack("<h", round(
+                22000 * math.sin(2 * math.pi * 55 * i / 24000)
+                + 1800 * math.sin(2 * math.pi * 523.25113 * i / 24000)
+            )) for i in range(24000)))
+        silence = "silence.wav"
+        with wave.open(str(task / silence), "wb") as out:
+            out.setparams((1, 2, 24000, 0, "NONE", "NONE"))
+            out.writeframes(b"\x00\x00" * 24000)
         transcribe = tools / "transcribe-music" / "scripts"
         compare = tools / "stemdesk" / "scripts" / "compare.py"
         env["PATH"] = ""
-        run(transcribe / "probe.py", "tones", audio, "--seconds", "1", "--rows", "0",
-            "--ffmpeg", ffmpeg, "-o", "pitch.csv", overrides={"FFMPEG_BIN": "invalid"})
+        run(transcribe / "probe.py", "tones", audio, "--start", "0.25", "--seconds", "1",
+            "--rows", "0", "--ffmpeg", ffmpeg, "-o", "pitch.csv",
+            overrides={"FFMPEG_BIN": "invalid"})
         with (task / "pitch.csv").open(encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
             assert rows and all(r["midi"] == "69" for r in rows)
+        # Band-aware peak extraction: quiet C5 lead survives loud 55 Hz sub masker
+        run(transcribe / "probe.py", "tones", masked, "--low", "300", "--high", "1200",
+            "--seconds", "1", "--rows", "0", "--ffmpeg", ffmpeg, "-o", "masked.csv")
+        with (task / "masked.csv").open(encoding="utf-8") as f:
+            mrows = list(csv.DictReader(f))
+            assert mrows and all(r["midi"] == "72" for r in mrows), mrows[:3]
+            assert all("buried" not in r["flags"] for r in mrows), mrows[:3]
+        # Zero-hit rhythm still writes a valid headered CSV
+        run(transcribe / "probe.py", "rhythm", silence, "--seconds", "1", "--rows", "0",
+            "--ffmpeg", ffmpeg, "-o", "quiet.csv")
+        with (task / "quiet.csv").open(encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            assert reader.fieldnames == ["sec", "beat", "offset_ms", "low", "body", "high"]
+            assert list(reader) == []
         (task / "events.csv").write_text(
-            "track,channel,beat,duration,midi,velocity,status\n"
-            "tone,1,0,1,69,96,ok\n", encoding="utf-8")
-        run(transcribe / "score.py", "events.csv", "--bpm", "120", "-o", "result.mid")
+            "track,channel,beat,duration,midi,velocity,status,bend\n"
+            "lead,1,0,1,69,96,ok,0:0|0.5:700\n"
+            "pad,2,0,1,60,80,ok,   \n", encoding="utf-8")
+        # Default +/-2 semitone range rejects 700c bend; --bend-range 12 accepts it
+        bad = subprocess.run(
+            [sys.executable, str(transcribe / "score.py"), "events.csv",
+             "--bpm", "120", "-o", "reject.mid"],
+            cwd=task, env=env, capture_output=True, text=True)
+        assert bad.returncode != 0 and not (task / "reject.mid").exists()
+        run(transcribe / "score.py", "events.csv", "--bpm", "120", "--bend-range", "12",
+            "-o", "result.mid")
         assert (task / "result.mid").read_bytes().startswith(b"MThd")
-        args = (audio, audio, "--seconds", "1")
+        args = (audio, audio, "--ref-start", "0.25", "--mix-start", "0.25", "--seconds", "1")
         by_env = run(compare, *args, overrides={"STEMDESK_BIN": desk, "FFMPEG_BIN": ffmpeg})
         by_flags = run(compare, *args, "--desk", desk, "--ffmpeg", ffmpeg,
                        overrides={"STEMDESK_BIN": "invalid", "FFMPEG_BIN": "invalid"})
@@ -76,7 +110,7 @@ def main():
                 "--rows", "0", "-o", "pulse.csv")
         baseline, mix = map(json.loads, by_env.splitlines())
         assert baseline["lufs_i"] == mix["lufs_i"] and not any(mix["matched_dB"].values())
-        print("PASS: relocated analysis, MIDI export, tool overrides, and mix comparison")
+        print("PASS: relocated analysis, masking isolation, wide bends, tool overrides, and mix comparison")
 
 
 if __name__ == "__main__":

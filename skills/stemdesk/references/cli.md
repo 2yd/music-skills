@@ -1,6 +1,14 @@
 # CLI and local comparison
 
-Set `D` to the release executable and `project` to the project path. For a new project, choose a starting point with `"$D" examples` or import user-selected stems with `init`. Use format 2 and stable track and FX IDs. Discover parameters with `list nodes`, `describe node.osc`, or `describe compress attack` as needed.
+Set `D` to the release executable and `project` to the project path. For a new project, choose a starting point with `"$D" examples` or import user-selected stems with `init`. Use format 2 and stable track and FX IDs. Discover parameters on demand with `list instruments`, `list nodes`, `list fx`, `describe instrument.drum_rack`, `describe node.osc`, or `describe compress attack`. Reuse repeated modular building blocks across `modular` tracks and `drum_rack` pads via top-level `subgraphs` (expanded at compile time).
+
+## Translating reviewed transcription events
+
+When converting a reviewed `events.csv` from `transcribe-music` into StemDesk format 2:
+
+- Convert MIDI `velocity` (`1..127`) to normalized `vel` (`0..1`, e.g. `round(velocity / 127, 3)`).
+- For selective monophonic portamento or wide slides, emit rich notes `{"beat": 1.0, "dur": 1.0, "key": "A4", "vel": 0.9, "slide": true}` and set `"slide_only": true` + `"glide_ms"` on the track's `modular` spec.
+- Group pure-synthesis drums into one `drum_rack` track (per-pad `modular` graphs, `choke_group` / `choke_fade_ms` for open/closed hats, and named step-grid lanes matching pad `name`).
 
 ## Iterate on a short excerpt
 

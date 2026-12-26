@@ -28,9 +28,12 @@ def excerpt(source, start, duration, target, ffmpeg):
     source = source.expanduser().resolve(strict=True)
     if not source.is_file():
         raise ValueError(f"Expected local audio file: {source}")
-    run(ffmpeg, "-nostdin", "-v", "error", "-protocol_whitelist", "file",
-        "-ss", str(start), "-i", source, "-map", "0:a:0", "-t", str(duration),
-        "-ac", "2", "-ar", "48000", "-c:a", "pcm_f32le", target)
+    cmd = [ffmpeg, "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-i", source]
+    if start > 0:
+        cmd += ["-ss", str(start)]
+    cmd += ["-map", "0:a:0", "-t", str(duration),
+            "-ac", "2", "-ar", "48000", "-c:a", "pcm_f32le", target]
+    run(*cmd)
 
 
 def main():
@@ -58,7 +61,8 @@ def main():
             dest = Path(temp)/"take.wav" if i else ref
             excerpt(source, args.mix_start if i else args.ref_start, args.seconds, dest, args.ffmpeg)
             stats = measure(args.desk, "analyze", dest)
-            if abs(stats["frames"] - round(48000 * args.seconds)) > 2:
+            tol_frames = max(24, round(48000 * 0.002))
+            if abs(stats["frames"] - round(48000 * args.seconds)) > tol_frames:
                 raise ValueError(f"{source.name}: incomplete excerpt, check start and duration")
             if stats.get("lufs_i") is None:
                 raise ValueError(f"{source.name}: cannot measure loudness")

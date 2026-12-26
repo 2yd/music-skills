@@ -27,9 +27,11 @@ def decode(path, start, seconds, channel, ffmpeg):
     path = path.expanduser().resolve(strict=True)
     if not path.is_file():
         raise ValueError("Expected a local audio file")
-    cmd = [ffmpeg, "-nostdin", "-v", "error", "-protocol_whitelist", "file",
-           "-ss", str(start), "-i", str(path), "-map", "0:a:0", "-t", str(seconds),
-           "-ac", "2", "-ar", str(SR), "-f", "f32le", "pipe:1"]
+    cmd = [ffmpeg, "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-i", str(path)]
+    if start > 0:
+        cmd += ["-ss", str(start)]
+    cmd += ["-map", "0:a:0", "-t", str(seconds),
+            "-ac", "2", "-ar", str(SR), "-f", "f32le", "pipe:1"]
     p = subprocess.run(cmd, capture_output=True)
     if p.returncode:
         raise ValueError(p.stderr.decode(errors="replace")[:300])
@@ -53,22 +55,38 @@ def pitch(f, a4):
     return f"{NAMES[m%12]}{m//12-1}", m, round(100*(n-m), 1)
 
 
-def spectral_peaks(x, win, nfft):
-    spec = np.fft.rfft((x-x.mean(0)) * win[:, None], n=nfft, axis=0)
-    amp = 2 * np.sqrt(np.mean(abs(spec)**2, axis=1)) / win.sum()
+def spectral_peaks(x, win, nfft, lo=20.0, hi=11000.0):
+    spec = np.fft.rfft((x - x.mean(0)) * win[:, None], n=nfft, axis=0)
+    amp = 2 * np.sqrt(np.mean(abs(spec) ** 2, axis=1)) / win.sum()
+    f_lo = max(20.0, lo * 0.85)
+    f_hi = min(SR / 2 - 50.0, hi * 10.5)
     ids = np.flatnonzero((amp[1:-1] > amp[:-2]) & (amp[1:-1] >= amp[2:])) + 1
-    ids = ids[(amp[ids] > max(1e-6, amp.max()*.004)) & (ids*SR/nfft > 20)]
-    ids = ids[np.argsort(-amp[ids])[:60]]
+    freqs = ids * SR / nfft
+    ids = ids[(freqs >= f_lo) & (freqs <= f_hi)]
+    if not len(ids):
+        return np.empty(0), np.empty(0)
+    band_max = amp[ids].max()
+    ids = ids[amp[ids] > max(1e-6, band_max * 0.004)]
+    if not len(ids):
+        return np.empty(0), np.empty(0)
+    f_ids = ids * SR / nfft
+    in_fund = ids[(f_ids >= lo * 0.9) & (f_ids <= hi * 1.1)]
+    top_band = ids[np.argsort(-amp[ids])[:60]]
+    top_fund = in_fund[np.argsort(-amp[in_fund])[:24]]
+    ids = np.unique(np.concatenate([top_band, top_fund]))
+    ids = ids[np.argsort(-amp[ids])[:64]]
     l, c, r = np.log(np.maximum(amp[ids[None, :] + np.arange(-1, 2)[:, None]], 1e-12))
-    d = .5 * (l-r) / np.minimum(l-2*c+r, -1e-12)
-    return (ids+d)*SR/nfft, np.exp(c-.25*(l-r)*d)
+    d = 0.5 * (l - r) / np.minimum(l - 2 * c + r, -1e-12)
+    return (ids + d) * SR / nfft, np.exp(c - 0.25 * (l - r) * d)
 
 
 def fundamentals(freq, amp, lo, hi, resolution):
     """Fit harmonic families; permit missing f0 with coprime partials."""
     if not len(freq):
         return []
-    guesses = (freq[:28, None] / np.arange(1, 7)).ravel()
+    in_reg = np.flatnonzero((freq >= lo * 0.9) & (freq <= hi * 1.1))
+    seed_idx = np.unique(np.concatenate([np.arange(min(32, len(freq))), in_reg[:20]]))
+    guesses = (freq[seed_idx, None] / np.arange(1, 7)).ravel()
     guesses = guesses[(guesses >= lo) & (guesses <= hi)]
     if not len(guesses):
         return []
@@ -122,7 +140,7 @@ def tones(x, a):
         at = max(0, min(len(x)-size, round(t*SR-size/2)))
         y = x[at:at+size]
         level = float(db(np.sqrt(np.mean(y*y))))
-        f, p = spectral_peaks(y, win, nfft)
+        f, p = spectral_peaks(y, win, nfft, a.low, a.high)
         cand = fundamentals(f, p, a.low, a.high, SR/size) if level > a.floor else []
         row = dict(sec=round(a.start+(at+size/2)/SR, 5),
                    beat=round(i/a.div, 5) if a.bpm else "", rms=round(level, 1),
@@ -244,22 +262,27 @@ def main():
     ffmpeg = shutil.which(a.ffmpeg)
     if ffmpeg is None:
         p.error("FFmpeg unavailable. Set --ffmpeg, FFMPEG_BIN, or PATH.")
+    if a.out.exists():
+        raise FileExistsError(f"Output already exists: {a.out}")
     x = decode(a.audio, a.start, a.seconds, a.channel, ffmpeg)
     if len(x)/SR < a.seconds-.01:
         print("excerpt_seconds", round(len(x)/SR,4))
-    data = tones(x,a) if a.mode == "tones" else rhythm(x,a)
-    count = 0
+    fields = (
+        ["sec", "beat", "rms", "flags", "note", "midi", "cents", "hz", "partials", "alt", "peaks"]
+        if a.mode == "tones"
+        else ["sec", "beat", "offset_ms", "low", "body", "high"]
+    )
+    rows = list(tones(x, a) if a.mode == "tones" else rhythm(x, a))
     with a.out.open("x", encoding="utf8", newline="") as file:
-        for count, row in enumerate(data, 1):
-            if count == 1:
-                writer = csv.DictWriter(file, fieldnames=row.keys())
-                writer.writeheader()
-                if a.rows:
-                    print(*row.keys(), sep=" | ")
+        writer = csv.DictWriter(file, fieldnames=fields)
+        writer.writeheader()
+        if a.rows and rows:
+            print(*fields, sep=" | ")
+        for idx, row in enumerate(rows, 1):
             writer.writerow(row)
-            if count <= a.rows:
+            if idx <= a.rows:
                 print(*row.values(), sep=" | ")
-    print("rows", count, a.out)
+    print("rows", len(rows), a.out)
 
 
 if __name__ == "__main__":

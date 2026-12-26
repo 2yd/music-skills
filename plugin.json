@@ -1,0 +1,17 @@
+{
+  "name": "music-skills",
+  "displayName": "Music Skills",
+  "version": "0.2.0",
+  "description": "Local audio transcription and StemDesk CLI music production skills for agents.",
+  "author": {
+    "name": "2yd",
+    "url": "https://github.com/2yd"
+  },
+  "homepage": "https://github.com/2yd/music-skills",
+  "repository": "https://github.com/2yd/music-skills",
+  "suggestedPrompts": [
+    "Transcribe the bass and melody from 0:12 to 0:28 in this audio file and flag uncertain notes",
+    "Compare my StemDesk project against this reference excerpt and refine the drum punch and lead timbre",
+    "Build a pure-synthesis DrumRack and modular lead in StemDesk and render stems"
+  ]
+}
