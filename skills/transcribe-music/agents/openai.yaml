@@ -1,0 +1,4 @@
+interface:
+  display_name: "Music Transcription"
+  short_description: "Transcribe local audio by part and verify notes and timing"
+  default_prompt: "Use $transcribe-music to transcribe the parts in my recording and flag uncertain notes with timestamps."

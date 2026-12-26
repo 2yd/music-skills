@@ -1,0 +1,4 @@
+interface:
+  display_name: "StemDesk"
+  short_description: "Design sounds, mix tracks, and render stems with StemDesk"
+  default_prompt: "Use $stemdesk to align my local project with the reference, refine the sound and mix, and export the editable project and WAV."

@@ -1,0 +1,17 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+.stemdesk-cache/
+.history/
+work/
+takes/
+*.wav
+*.aiff
+*.flac
+*.mp3
+*.m4a
+*.mid
+*.midi
