@@ -10,13 +10,13 @@ Identify the qualities the user wants to borrow or evaluate and the qualities th
 
 ## When the notes match but the texture differs
 
-Listen to the same gesture exposed, under its closest competing part, and across the cut into the next phrase. Start with the smallest comparison that distinguishes the causes.
+Choose a comparison that separates plausible causes. Use only the layers and controls available in the session.
 
-- **A gritty hit loses weight.** Bypass drive at matched playback level. If the weight returns, try driving just the resonant body while keeping the low tail clean. If two strong layers weaken when summed, check their relative phase and pitch fall before boosting bass.
-- **A stacked lead sounds detached.** Start with the dry center and bring in the side layer after the attack. Check mono. If the layers agree in solo but separate in context, audition a shared short room. If only the stop smears, pull the send back before the stop and listen through the return decay.
-- **Fast notes sound crowded.** Listen to the gaps with the kick and bass together. If the pitch continues through a rhythmic dip, try gating the sustained voice. Retriggering can add an unintended attack to every subdivision.
+- **A hit loses weight.** If the loss appears when combining layers, check cancellation. If it appears only through shared processing, bypass one stage at a time at matched playback level. Check whether the attack or the decay changed.
+- **Layers sound disconnected.** Compare the dry attacks, then restore the returns. An offset in the dry parts may be intentional. If the mismatch appears only with effects, compare the timing and decay of the returns before changing the notes.
+- **Gaps sound wrong.** Check for a fresh attack, a lingering tail, or a sustained part masked by another sound. Where possible, compare the source before and after dynamics processing. A level dip alone cannot identify a gate or a new note.
 
-Keep a change only if the audible improvement survives the return to the full mix. When handing off, record the time, the comparison that changed the decision, and what still needs listening.
+Recheck the chosen change in its intended context. For a handoff, note the listening point, what distinguished the causes, and any uncertainty.
 
 ## Interpret a mismatch
 

@@ -7,8 +7,8 @@ Set `D` to the release executable and `project` to the project path. For a new p
 When converting a reviewed `events.csv` from `transcribe-music` into StemDesk format 2:
 
 - Convert MIDI `velocity` (`1..127`) to normalized `vel` (`0..1`, e.g. `round(velocity / 127, 3)`).
-- For a scoop or turn within one note, preserve the contour when the installed schema supports per-note `bend`. For example, `{"beat":2,"dur":1,"key":69,"vel":0.75,"bend":{"unit":"beats","points":[{"time":0,"cents":-100},{"time":0.125,"cents":0}]}}` reaches the target an eighth of a beat after onset. Use `"unit":"seconds"` for fixed-time motion. For selective glide from a preceding note, use `"slide":true` with modular `slide_only` and `glide_ms`.
-- If only bends differ, try one patch with per-note curves. Preserve independent routing, check overlapping voices and shared FX, and remove any redundant pitch modulation that would apply the bend twice.
+- On instruments supporting per-note `bend`, map reviewed within-note pitch motion to `points` of `time` and `cents`. Set `unit` to `beats` for beat offsets or `seconds` for time offsets. Both start at note onset. For selective portamento from a previous pitch on a monophonic `modular` patch, use `slide_only: true`, positive `glide_ms`, and `slide: true` on the destination note.
+- When consolidating parts, verify that routing, independent controls, overlapping voices and shared FX still behave as intended. Check for double pitch modulation if replacing a patch envelope with per-note bends.
 - Group pure-synthesis drums into one `drum_rack` track (per-pad `modular` graphs, `choke_group` / `choke_fade_ms` for open/closed hats, and named step-grid lanes matching pad `name`).
 
 ## Iterate on a short excerpt
@@ -30,7 +30,7 @@ These examples use the built-in `sidechain` project. Substitute actual IDs, para
 
 Request the report only when you need more detail. Use `--no-cache` for isolated tests and reuse the cache during iterative work. Diagnose disk usage with `cache stats` and `explain-cache`. Sibling projects share a cache.
 
-When copying a passage into a standalone project, shift note starts and song-time automation by the same origin. Preserve the value at the cut and check ramps crossing it. Leave note-relative bend times and `note_time` envelopes unchanged. With `render --bars`, keep the original timeline intact.
+When copying a passage into a standalone project, shift note starts and song-time automation by the same origin. Preserve the value at the cut and check ramps crossing it. Keep note-relative bend times and `note_time` envelopes relative to the original attack. For notes already sounding at the cut, include pre-roll when their state matters. With `render --bars`, keep the original timeline intact.
 
 ## Compare aligned excerpts
 

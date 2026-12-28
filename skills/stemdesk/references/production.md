@@ -21,10 +21,10 @@
 
 ## Choose what drives a change
 
-For a gesture that restarts on each attack, use a note envelope. For a phrase-wide change in level, pan or FX wetness, automate the relevant track or bus. For a response that should follow a moving or missing kick, key `duck` from the intended tap. Audition a fill and a rest to catch unintended pumping or a tail crossing the cut.
+Choose the control by what should trigger the change. A note envelope follows an attack, timeline automation follows the arrangement, and a sidechain responds to another signal. Test a passage where the two candidate triggers diverge, such as a missing or displaced hit. Check retrigger behavior on overlapping notes.
 
 ## Select a take
 
 Match loudness and check adjacent phrases. If band averages agree but the sound differs, inspect energy per beat, attack-to-sustain balance, rests, stereo placement, and movement. Compare phrases separately so opposite errors cannot cancel. If the limiter repeatedly flattens drum attacks, adjust envelopes and peaks upstream. Choose headroom for the intended delivery format. Avoid copying clipping, DC offset, or abnormal loudness.
 
-After moving notes off a shared stack track, check a later unchanged phrase. Seeded oscillator phases can depend on earlier note counts. Compare events and settings separately from the rendered waveform, then listen at the edit boundaries.
+In StemDesk `stack` implementations that draw oscillator phase per note from a shared seeded sequence, changing earlier note counts can alter later waveforms. Compare events and settings separately from the rendered waveform, then listen at the edit boundaries.
