@@ -19,6 +19,12 @@
 | Transition feels loose | Mark the last full hit, the gap, and the next downbeat. Use existing synth layers for short repeats, pitch bends, filter motion, and tail cuts. Align the silence before adding effects. |
 | Synth graph gets repetitive or bloated | Extract reusable oscillator/filter/saturation blocks into top-level `subgraphs` and instantiate them across `modular` tracks and `drum_rack` pads with `$input` and `$param` bindings. |
 
+## Choose what drives a change
+
+For a gesture that restarts on each attack, use a note envelope. For a phrase-wide change in level, pan or FX wetness, automate the relevant track or bus. For a response that should follow a moving or missing kick, key `duck` from the intended tap. Audition a fill and a rest to catch unintended pumping or a tail crossing the cut.
+
 ## Select a take
 
 Match loudness and check adjacent phrases. If band averages agree but the sound differs, inspect energy per beat, attack-to-sustain balance, rests, stereo placement, and movement. Compare phrases separately so opposite errors cannot cancel. If the limiter repeatedly flattens drum attacks, adjust envelopes and peaks upstream. Choose headroom for the intended delivery format. Avoid copying clipping, DC offset, or abnormal loudness.
+
+After moving notes off a shared stack track, check a later unchanged phrase. Seeded oscillator phases can depend on earlier note counts. Compare events and settings separately from the rendered waveform, then listen at the edit boundaries.
