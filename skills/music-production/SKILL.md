@@ -35,4 +35,4 @@ Read only the guide that helps with the current decision. Open another only if t
 - [Reference comparison](references/reference-matching.md) — level-matched comparisons and diagnosing mismatches beyond band averages.
 - [Style conventions](references/style.md) — only when the user asks about a style or its conventions.
 
-Keep audio, full reports, and session data local. Use supplied audio or a native audio input for listening. Do not send encoded audio, byte arrays, or data URLs through text tools. Keep any working notes specific to the current project.
+Process audio locally. Keep full reports and session data local. Use attached audio or native audio input for listening. For local files, prefer short relevant excerpts via `nodeRepl.emitAudio` when available. Base64, byte arrays, and data URLs are allowed inside the tool to construct native audio. Return only the audio block for the clip. Never paste or print the payload into prompts, tool-call text, stdout, logs, errors, or text results. Keep any working notes specific to the current project.
